@@ -17,8 +17,9 @@ public class StringProducerService {
 	private KafkaTemplate<String, String> kafkaTemplate;
 	
 	public void sendMessage(String message) {
+		log.info("send message {}", message);
 		CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send("str-topic", message);
-		
+		/*
 		future.whenComplete((result, ex) -> {
 			
             if (ex == null) {
@@ -27,5 +28,6 @@ public class StringProducerService {
             }
             else { log.error("Erro ao enviar a mensagem: {}", ex.getMessage());}
         });
+		*/
 	}
 }
