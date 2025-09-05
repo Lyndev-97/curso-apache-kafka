@@ -3,6 +3,8 @@ version: "3.8"
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:latest
+    networks:
+      - broker-kafka
     container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -12,6 +14,8 @@ services:
 
   kafka:
     image: confluentinc/cp-kafka:7.5.0
+    networks:
+      - broker-kafka
     container_name: kafka
     depends_on:
       - zookeeper
@@ -27,6 +31,8 @@ services:
 
   kafdrop:
     image: obsidiandynamics/kafdrop:latest
+    networks:
+      - broker-kafka
     container_name: kafdrop
     depends_on:
       - kafka
@@ -35,3 +41,33 @@ services:
     environment:
       KAFKA_BROKERCONNECT: "kafka:29092"
       JVM_OPTS: "-Xms32M -Xmx64M"
+
+  payment:
+    image: devlyn19/payment-service:1.0.4
+    networks:
+      - broker-kafka
+    depends_on:
+      - kafka
+    ports:
+      - "8000:8000"
+    environment:
+      KAFKA_HOST: "kafka:29092"
+      JVM_OPTS: "-Xms32M -Xmx64M"
+
+  consumer:
+    image: devlyn19/json-consumer:1.0.8
+    container_name: consumer
+    networks:
+      - broker-kafka
+    depends_on:
+      - kafka
+    environment:
+      - KAFKA_BROKER=kafka:29092
+      - JVM_OPTS=-Xms32M -Xmx64M
+    ports:
+      - "8100:8100"
+    command: ["java", "-Dspring.kafka.consumer.bootstrap-servers=kafka:29092", "-jar", "app.jar"]
+
+networks:
+  broker-kafka:
+    driver: bridge
